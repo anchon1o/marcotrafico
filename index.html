@@ -987,6 +987,7 @@ function update(dt){
  if(!S.duskAnn&&S.m>=1140){S.duskAnn=1;toast(t('dusk'))}
  if(!S.nightAnn&&S.m>=1260){S.nightAnn=1;toast(S.fest?t('night_fest'):t('night'),3000);startNight();tutStep(2)}
  if(S.m>=1800){dawn(false);return}
+ regUpd(dt);
  let vx=0,vy=0;if(keys.arrowleft||keys.a)vx--;if(keys.arrowright||keys.d)vx++;if(keys.arrowup||keys.w)vy--;if(keys.arrowdown||keys.s)vy++;
  if(joy.id!==null){vx=joy.dx;vy=joy.dy}
  const l=Math.hypot(vx,vy);if(l>1){vx/=l;vy/=l}
@@ -1250,6 +1251,37 @@ function labels(cx,cy,show){const used=new Set();if(show){const add=(id,name,x,y
  const ni=isNight();NPCS.forEach(n=>{if(!n.vis)return;if(ni&&!n.fire&&dist(P.x,P.y,n.x,n.y)>7*TS)return;if(n.x<cx-20||n.x>cx+VW+20||n.y<cy||n.y>cy+VH+30)return;add(n.id,n.name,n.x,n.y-24,n.f!=null?OC[n.f]:RCOL[n.role]||'#fff')});
  const rv=S.rival;if(rv&&rv.st>=1&&rv.st<=3&&dist(P.x,P.y,rv.x,rv.y)<6*TS)add('rv',rv.alias||nm(rv.who),rv.x,rv.y-24,'#fff')}
  for(const id in lblPool)if(!used.has(id))lblPool[id].style.display='none'}
+
+/* O rexistrador da propiedade: barba, lentes, traxe gris e a súa "sh" */
+const L8={gl:{reg:'O rexistrador',insp_soon:'Hoxe anda polas leiras o rexistrador da propiedade, a medir. Mañá ao amencer rexistra o que vira... e só respecta a terra consolidada.',insp_today:'Hoxe ao amencer o rexistrador pasa a limpo as súas medicións.',
+ insp_ok:'Rexistrador: «{n} di que ishto está ben. Rexishtrado!»',insp_rev:'Rexistrador: «O marco de {n} non cadra co rexishtro.» Volve ao seu sitio.',insp_fix:'Rexistrador: «Devolvo ao sheu shitio o marco que che moveu {n}.»',insp_bribe:'Rexistrador: «Ishto shon cousash que pashan.» Ben untado, deu todo por bo.',
+ reg_l:['Ishto é un marco, e un marco é... pois un marco, non?','Cando medimosh, medimosh. E cando non medimosh, pois non.','É o veciño o que fai a leira, e a leira a que fai o veciño.','Ash cousash da propiedade levan o sheu tempo. Moito tempo.','Eu dishto non shei nada. Eu shó rexishtro.','Unha leira é unha leira, e outra leira é outra cousha.','Mañá tomarei unha decishión... ou non.','Chuchesh? Non, grazash, eshtou de shervizo.']},
+es:{reg:'El registrador',insp_soon:'Hoy anda por las fincas el registrador de la propiedad, midiendo. Mañana al amanecer registra lo que vio... y solo respeta la tierra consolidada.',insp_today:'Hoy al amanecer el registrador pasa a limpio sus mediciones.',
+ insp_ok:'Registrador: «{n} dice que eshto está bien. ¡Regishtrado!»',insp_rev:'Registrador: «El mojón de {n} no cuadra con el regishtro.» Vuelve a su sitio.',insp_fix:'Registrador: «Devuelvo a shu shitio el mojón que te movió {n}.»',insp_bribe:'Registrador: «Eshtash cosash pashan.» Bien untado, lo dio todo por bueno.',
+ reg_l:['Eshto esh un mojón, y un mojón esh... pues un mojón, ¿no?','Cuando medimosh, medimosh. Y cuando no medimosh, pues no.','Esh el vecino el que hace la finca, y la finca la que hace al vecino.','Lash cosash de la propiedad llevan shu tiempo. Mucho tiempo.','Yo de eshto no shé nada. Yo shólo regishtro.','Una finca esh una finca, y otra finca esh otra cosha.','Mañana tomaré una decishión... o no.','¿Chuchesh? No, graciash, eshtoy de shervicio.']},
+ca:{reg:'El registrador',insp_soon:'Avui el registrador de la propietat volta per les finques, mesurant. Demà a l\'alba registra el que ha vist... i només respecta la terra consolidada.',insp_today:'Avui a l\'alba el registrador passa en net les seves mesures.',
+ insp_ok:'Registrador: «{n} diu que això eshtà bé. Regishtrat!»',insp_rev:'Registrador: «La fita de {n} no quadra amb el regishtre.» Torna al seu lloc.',insp_fix:'Registrador: «Torno al sheu lloc la fita que et va moure {n}.»',insp_bribe:'Registrador: «Aquesht shón coshesh que pashen.» Ben untat, ho ha donat tot per bo.',
+ reg_l:['Això ésh una fita, i una fita ésh... doncsh una fita, oi?','Quan mesurem, mesurem. I quan no mesurem, doncsh no.','Ésh el veí qui fa la finca, i la finca qui fa el veí.','Lesh coshesh de la propietat porten el sheu temps. Molt de temps.','Jo d\'això no en shé resh. Jo només regishtro.','Una finca ésh una finca, i una altra finca ésh una altra cosha.','Demà prendré una decishió... o no.','Llaminaduresh? No, gràciesh, eshtic de shervei.']},
+eu:{reg:'Erregistratzailea',insp_soon:'Gaur jabetza-erregistratzailea lursailetan dabil, neurtzen. Bihar egunsentian ikusitakoa erregistratuko du... eta finkatutako lurra bakarrik errespetatzen du.',insp_today:'Gaur egunsentian erregistratzaileak bere neurketak garbira pasatzen ditu.',
+ insp_ok:'Erregistratzailea: «{n}k dio hau ondo dagoela. Erregixtratuta!»',insp_rev:'Erregistratzailea: «{n}ren mugarria ex dator bat erregixtroarekin.» Bere lekura itzuli da.',insp_fix:'Erregistratzailea: «{n}k mugitu xizun mugarria bere lekura itzuli dut.»',insp_bribe:'Erregistratzailea: «Gauxa hauek gertatxen dira.» Ondo erosita, dena ontzat eman du.',
+ reg_l:['Hau mugarri bat da, eta mugarri bat... ba, mugarri bat da, ex?','Neurtxen dugunean, neurtxen dugu. Eta ex dugunean, ba ex.','Bixilagunak egiten du lurxaila, eta lurxailak bixilaguna.','Jabetxaren gauxak denbora behar dute. Denbora axko.','Nik horretax ex dakit exer. Nik erregixtratu bakarrik egiten dut.','Lurxail bat lurxail bat da, eta bexte bat bexte gauxa bat.','Bihar erabaki bat hartuko dut... edo ex.','Goxokiak? Ex, exkerrik aunitx, lanean nago.']}};
+for(const k in L8)Object.assign(L[k],L8[k]);
+let REG=null;const LKREG={skin:'#f1c08f',hair:'#8a8a8a',shirt:'#4a5262',pants:'#353b48'};
+function regUpd(dt){if(!WD||!(S.day===S.inspDay-1&&S.m>=560&&S.m<1150)){REG=null;return}
+ if(!REG){const pz=WD.pts.plaza;REG={x:pz[0],y:pz[1],dir:0,mv:false,q:[...WD.marcos.map(m=>{const[x,y]=mpos(m);return[x+6,y+4]}),pz],path:[],pi:0,wait:1.5,cd:3,meas:false};toast(t('reg')+' 📋',2200)}
+ const r=REG;r.cd-=dt;
+ if(r.wait>0){r.wait-=dt;r.mv=false}
+ else if(r.pi>=r.path.length){if(r.meas){r.meas=false}if(r.q.length){const g=r.q.shift();r.path=findPath(r.x,r.y,g[0],g[1])||[];r.pi=0;if(!r.path.length)r.wait=.5}else{r.wait=99}}
+ else if(followPath(r,20,dt)){r.meas=true;r.wait=2.2;r.dir=0}
+ if(r.cd<=0&&dist(P.x,P.y,r.x,r.y)<22){r.cd=7;const ls=t('reg_l');r.say=ls[Math.floor(Math.random()*ls.length)];r.sayT=4;toast(t('reg')+': «'+r.say+'»',4000)}
+ if(r.sayT>0)r.sayT-=dt}
+function drawReg(c,tm){const r=REG;drawChar(c,r.x,r.y,LKREG,r.dir,r.mv,tm/1000);const X=Math.round(r.x)-5,Y=Math.round(r.y)-17+((r.mv&&Math.floor(tm/1000*9)%2)?-1:0),R=(a,b,w,h,col)=>{c.fillStyle=col;c.fillRect(X+a,Y+b,w,h)};
+ if(r.dir!==1){if(r.dir===0){R(1,5,8,2,'#5c5c5c');R(2,7,6,1,'#5c5c5c');R(3,5,4,1,'#3e3e3e');R(2,3,3,1,'#1a1a1a');R(6,3,3,1,'#1a1a1a');R(5,3,1,1,'#1a1a1a');R(2,5,1,1,'#5c5c5c');R(7,5,1,1,'#5c5c5c')}
+  else{const s=r.dir===3?4:1;R(s,5,5,2,'#5c5c5c');R(s+1,7,3,1,'#5c5c5c');R(s,3,4,1,'#1a1a1a')}}
+ R(4,7,2,5,'#c02a2a');R(3,7,1,1,'#fff');R(6,7,1,1,'#fff');
+ if(r.meas||!r.mv){const hx=r.dir===2?-3:9;R(hx,8,4,5,'#7a4a28');R(hx+1,9,2,3,'#fff4dc')}
+ if(r.meas){const k=Math.floor(tm/250)%2;c.fillStyle='#ffd166';c.fillRect(Math.round(r.x)+8,Math.round(r.y)-4,6+k*3,1)}}
+
 /* ambiente: sombras de nubes, follas, vagalumes, fume, viñeta */
 let VIG=null;
 function ambience(tm,cx,cy){const T=tm/1000,nt=isNight(),rain=isRain(),R=(x,y,w,h,col)=>{ctx.fillStyle=col;ctx.fillRect(Math.round(x),Math.round(y),w,h)};
@@ -1289,6 +1321,7 @@ function render(tm){
  ents.push({y:P.y,f:()=>{drawChar(ctx,P.x,P.y,PLK,P.dir,P.mv,P.t);if(PLK.hatk)drawHat(ctx,P.x,P.y,PLK.hatk);if(P.carry){const tk=S.tasks.find(x=>x.id===P.carry);if(tk)icon(ctx,tk.k,P.x,P.y-20)}}});
  NPCS.forEach(n=>{if(n.vis)ents.push({y:n.y,f:()=>{drawChar(ctx,n.x,n.y,npcLook(n),n.dir,n.mv,tm/1000);if(n.patrol){const lx=Math.round(n.x)+(n.dir===2?-7:5);ctx.fillStyle='#3a2a1a';ctx.fillRect(lx,Math.round(n.y)-9,3,4);ctx.fillStyle='#ffcc55';ctx.fillRect(lx+1,Math.round(n.y)-8,1,2)}}})});
  const rv=S.rival;if(rv&&rv.st>=1&&rv.st<=3)ents.push({y:rv.y,f:()=>{drawChar(ctx,rv.x,rv.y,rv.alias?LK.forasteiro:npcLook(NP(rv.who)),rv.dir,rv.mv,tm/1000);if(rv.st===2){const k=Math.floor(tm/200)%2;ctx.fillStyle='#9aa0a6';ctx.fillRect(Math.round(rv.x)+3,Math.round(rv.y)-6+k,2,5)}}});
+ if(REG)ents.push({y:REG.y,f:()=>drawReg(ctx,tm)});
  if(dog.on)ents.push({y:dog.y,f:()=>drawDog(ctx)});if(cow.on)ents.push({y:cow.y,f:()=>{if(cow.follow){ctx.strokeStyle='#c9a46a';ctx.beginPath();ctx.moveTo(cow.x+8,cow.y-8);ctx.lineTo(P.x,P.y-9);ctx.stroke()}drawCow(ctx)}});
  if(S.proj){const pj=S.proj,k=pj.t/pj.d,px=pj.x0+(pj.x1-pj.x0)*k,py=pj.y0+(pj.y1-pj.y0)*k-Math.sin(k*Math.PI)*14;ents.push({y:9e9,f:()=>{ctx.fillStyle='#8d8880';ctx.fillRect(Math.round(px)-1,Math.round(py)-1,3,3)}})}
  ents.sort((a,b)=>a.y-b.y).forEach(e=>e.f());
