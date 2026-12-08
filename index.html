@@ -1617,7 +1617,21 @@ function pokeMenu(m){$('pause').classList.remove('on');choice(t('poke_to',{n:m.a
 
 /* ===================== PARROQUIA ===================== */
 let DB=null,UID=null,mpReady=false,MPM=[];
-setTimeout(async()=>{try{if(window.claude&&claude.use){const u=await claude.use('user');if(u)UID=await u.id();DB=await claude.use('db')}}catch(e){}mpReady=true;if(titleOn){contBtn();if(!$('mMp').classList.contains('hide'))mpUI()}},0);
+/* fóra de claude.ai: Supabase "xogos" (táboa mtr_docs) cunha interface igual */
+const SB_URL='https://pmvbllviitutbnoqpnrs.supabase.co',SB_KEY='sb_publishable_TV9NN3ZpxWjBNnOTqs9-lw_jgS5EZff';
+function sbDB(){const H={apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'},B=SB_URL+'/rest/v1/mtr_docs';
+ const snap=r=>({id:r.path.split('/').pop(),exists:!!r,data:()=>r.data});
+ const q=async(u,o)=>{const r=await fetch(B+u,{headers:H,...o});if(!r.ok)throw new Error('sb '+r.status);return r.status===204?null:r.json().catch(()=>null)};
+ const doc=path=>({get:async()=>{const a=await q('?select=path,data&path=eq.'+encodeURIComponent(path));return a&&a[0]?snap(a[0]):{exists:false,data:()=>null}},
+  set:o=>q('',{method:'POST',headers:{...H,Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({path,col:path.split('/')[0],data:o,t:Date.now()})}),
+  delete:()=>q('?path=eq.'+encodeURIComponent(path),{method:'DELETE'})});
+ const coll=(c,f=[],lim=0)=>({where:(k,op,v)=>coll(c,[...f,[k,v]],lim),limit:n=>coll(c,f,n),
+  get:async()=>{let u='?select=path,data&col=eq.'+c;f.forEach(([k,v])=>u+='&data->>'+k+'=eq.'+encodeURIComponent(v));u+='&order=t.desc&limit='+(lim||200);const a=await q(u)||[];return{docs:a.map(snap)}},
+  add:o=>doc(c+'/'+Date.now().toString(36)+Math.random().toString(36).slice(2,8)).set(o)});
+ return{doc,collection:c=>coll(c)}}
+setTimeout(async()=>{try{if(window.claude&&claude.use){const u=await claude.use('user');if(u)UID=await u.id();DB=await claude.use('db')}}catch(e){}
+ if(!DB||!UID){try{let u=localStorage.getItem('mt_uid');if(!u){u='u'+Date.now().toString(36)+Math.random().toString(36).slice(2,10);localStorage.setItem('mt_uid',u)}UID=u;DB=sbDB()}catch(e){DB=null;UID=null}}
+ mpReady=true;if(titleOn){contBtn();if(!$('mMp').classList.contains('hide'))mpUI()}},0);
 let myCode=null;try{myCode=localStorage.getItem('mt_mp')}catch(e){}
 const mpOk=()=>DB&&UID;
 const xogDoc=()=>DB.doc('xog/'+UID);
